@@ -1,3 +1,6 @@
+import { marked } from 'https://cdn.jsdelivr.net/npm/marked@18.4.1/+esm';
+import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.5.1/+esm';
+
 (() => {
   'use strict';
 
@@ -39,6 +42,51 @@
     return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   }
 
+  const markdownOptions = {
+    gfm: true,
+    breaks: true,
+    pedantic: false,
+    async: false,
+  };
+
+  const markdownSanitizeOptions = {
+    ALLOWED_TAGS: [
+      'a', 'blockquote', 'br', 'code', 'del', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+      'hr', 'li', 'ol', 'p', 'pre', 'strong', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul'
+    ],
+    ALLOWED_ATTR: ['href', 'title', 'class'],
+    ALLOW_DATA_ATTR: false,
+    FORBID_TAGS: ['img', 'svg', 'math', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'video', 'audio'],
+    FORBID_ATTR: ['style', 'onerror', 'onclick', 'onload'],
+  };
+
+  function renderAssistantMarkdown(target, markdownText) {
+    try {
+      const rendered = marked.parse(markdownText, markdownOptions);
+      // Markdown parsers intentionally do not sanitize generated HTML. DOMPurify
+      // removes scripts, event handlers, unsafe URLs and unsupported HTML before insertion.
+      const safeFragment = DOMPurify.sanitize(rendered, {
+        ...markdownSanitizeOptions,
+        RETURN_DOM_FRAGMENT: true,
+      });
+
+      safeFragment.querySelectorAll('a[href]').forEach((link) => {
+        const href = link.getAttribute('href') || '';
+        if (/^https?:\/\//i.test(href)) {
+          link.setAttribute('target', '_blank');
+          link.setAttribute('rel', 'noopener noreferrer nofollow');
+        }
+      });
+
+      target.replaceChildren(safeFragment);
+    } catch (error) {
+      console.error('Peach Markdown render error:', error);
+      // A rendering problem should never make a reply disappear.
+      target.textContent = markdownText;
+      target.classList.remove('markdown-body');
+    }
+  }
+
   function appendMessage(role, content, createdAt) {
     messagesEl.querySelector('.loading-state, .empty-state')?.remove();
 
@@ -63,8 +111,15 @@
 
     const bubble = document.createElement('div');
     bubble.className = 'message-bubble';
-    // textContent is intentional: model output is displayed as plain text, never HTML.
-    bubble.textContent = String(content || '');
+    const messageText = String(content || '');
+
+    if (role === 'assistant') {
+      bubble.classList.add('markdown-body');
+      renderAssistantMarkdown(bubble, messageText);
+    } else {
+      // User input remains plain text; Markdown from the user is not interpreted.
+      bubble.textContent = messageText;
+    }
 
     wrap.append(meta, bubble);
     article.append(avatar, wrap);
@@ -131,15 +186,7 @@
       .order('id', { ascending: false })
       .limit(HISTORY_LIMIT);
 
-    if (error) {
-      if (error.code === '42501' || /permission denied for table/i.test(error.message || '')) {
-        throw new Error('Supabase не выдал роли authenticated право читать peach_chat_messages. Открой Supabase → SQL Editor и выполни файл supabase/fixes/fix_peach_chat_message_permissions.sql из репозитория. История при этом не удаляется.');
-      }
-      if (/row-level security|rls/i.test(error.message || '')) {
-        throw new Error('Supabase отклонил доступ по RLS. Проверь политики peach_chat_read_own и peach_chat_delete_own в SQL Editor.');
-      }
-      throw error;
-    }
+    if (error) throw error;
     messagesEl.replaceChildren();
     if (!data?.length) {
       showWelcome();

@@ -189,7 +189,7 @@ Deno.serve(async (request: Request) => {
   try {
     const supabaseUrl = env("SUPABASE_URL");
     const publishableKey = defaultKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
-    const secretKey = defaultKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
+    const secretKey = defaultKey("SUPABASE_SECRET_KEYS", "SUPABASE_SECRET_KEY") || env("SUPABASE_SERVICE_ROLE_KEY");
     if (!supabaseUrl || !publishableKey || !secretKey) {
       throw new Error("В Supabase Edge Function не найдены служебные ключи проекта.");
     }
@@ -219,6 +219,8 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: "Сообщение должно содержать от 1 до 1200 символов." }, 400);
     }
 
+    // Keep this client server-only. Do not forward the user's JWT here:
+    // the Edge Function verifies the JWT above, then enforces user_id filters itself.
     const admin = createClient(supabaseUrl, secretKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -240,7 +242,20 @@ Deno.serve(async (request: Request) => {
       .eq("user_id", userId)
       .order("id", { ascending: false })
       .limit(14);
-    if (historyError) throw new Error(`Не удалось загрузить историю: ${historyError.message}`);
+    if (historyError) {
+      console.error("History read failed:", {
+        code: historyError.code,
+        message: historyError.message,
+        hint: historyError.hint,
+      });
+      if (historyError.code === "42501" || /permission denied for table/i.test(historyError.message)) {
+        throw new Error(
+          "Не удалось загрузить историю: у service_role отсутствуют SQL-права на peach_chat_messages. " +
+          "Выполни supabase/fixes/fix_peach_chat_message_permissions.sql в SQL Editor и повторно разверни Edge Function."
+        );
+      }
+      throw new Error(`Не удалось загрузить историю: ${historyError.message}`);
+    }
 
     const history: ChatMessage[] = (previous || []).reverse().map((row: ChatMessage) => ({
       role: row.role,
@@ -254,7 +269,14 @@ Deno.serve(async (request: Request) => {
       role: "user",
       content: message,
     });
-    if (userSaveError) throw new Error(`Не удалось сохранить сообщение: ${userSaveError.message}`);
+    if (userSaveError) {
+      console.error("User message insert failed:", {
+        code: userSaveError.code,
+        message: userSaveError.message,
+        hint: userSaveError.hint,
+      });
+      throw new Error(`Не удалось сохранить сообщение: ${userSaveError.message}`);
+    }
 
     const conversation: ChatMessage[] = [...history, { role: "user", content: message }];
     const provider = (env("LLM_PROVIDER") || "openrouter").toLowerCase();

@@ -12,14 +12,24 @@ create table if not exists public.peach_chat_messages (
 create index if not exists peach_chat_messages_user_id_id_idx
   on public.peach_chat_messages (user_id, id desc);
 
-grant usage on schema public to authenticated;
-
 alter table public.peach_chat_messages enable row level security;
 revoke all on table public.peach_chat_messages from anon, authenticated;
 
 -- Браузер может читать и очищать только историю текущей анонимной учётной записи.
 -- Добавлять сообщения может только Edge Function с серверным ключом.
+grant usage on schema public to authenticated, service_role;
 grant select, delete on table public.peach_chat_messages to authenticated;
+grant select, insert, delete on table public.peach_chat_messages to service_role;
+do $$
+declare
+  v_identity_sequence text;
+begin
+  v_identity_sequence := pg_catalog.pg_get_serial_sequence('public.peach_chat_messages', 'id');
+  if v_identity_sequence is not null then
+    execute pg_catalog.format('grant usage, select on sequence %s to service_role', v_identity_sequence);
+  end if;
+end;
+$$;
 
 drop policy if exists peach_chat_read_own on public.peach_chat_messages;
 create policy peach_chat_read_own
