@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f0ff">
+  <meta name="description" content="Поболтай с Додзикко — дружелюбным ИИ-собеседником.">
+  <title>Додзикко — чат</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/config.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">૮₍ ˶ᵔ ᵕ ᵔ˶ ₎ა</div>
+        <div>
+          <div class="brand-name">Додзикко</div>
+          <div class="brand-caption">маленький чат, большие разговоры</div>
+        </div>
+      </div>
+
+      <button class="new-chat-btn" id="newChatButton" type="button"><span aria-hidden="true">＋</span> Новый разговор</button>
+      <div class="sidebar-label">ТВОИ ДИАЛОГИ</div>
+      <nav class="thread-list" id="threadList" aria-label="История разговоров">
+        <div class="thread-loading">Загружаю диалоги…</div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="online-dot"></div>
+        <span id="connectionLabel">проверяю связь…</span>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenuButton" type="button" aria-label="Открыть список диалогов">☰</button>
+        <div class="topbar-title">
+          <span class="tiny-star">✦</span>
+          <span>Твоя уютная комнатка</span>
+        </div>
+        <div class="topic-chip" id="topicChip">Тема: вставь свою тему</div>
+      </header>
+
+      <section class="chat-stage" aria-label="Переписка">
+        <div class="welcome" id="welcomePanel">
+          <div class="welcome-sparkle sparkle-one">✧</div>
+          <div class="welcome-avatar" aria-hidden="true">(｡•̀ᴗ-)✧</div>
+          <p class="eyebrow">ТВОЯ СОБЕСЕДНИЦА НА СВЯЗИ</p>
+          <h1>Привет, Вась! <span>♡</span></h1>
+          <p class="welcome-copy" id="welcomeCopy">Я Додзикко. Могу немного растеряться, случайно запутаться в собственных словах… но постараюсь помочь тебе с темой разговора!</p>
+          <div class="suggestions" id="suggestions">
+            <button type="button" class="suggestion" data-prompt="Давай познакомимся!">♡ Давай познакомимся</button>
+            <button type="button" class="suggestion" data-prompt="Расскажи что-нибудь интересное по нашей теме.">✧ Расскажи что-нибудь</button>
+            <button type="button" class="suggestion" data-prompt="Мне нужен совет. Поможешь разобраться?">☁ Мне нужен совет</button>
+          </div>
+          <div class="welcome-footnote">Тема настраивается в <code>assets/config.js</code></div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite" aria-label="Сообщения" hidden></div>
+        <div class="typing-row" id="typingRow" hidden>
+          <span class="typing-avatar">૮</span>
+          <span>Додзикко печатает</span>
+          <span class="typing-dots"><i></i><i></i><i></i></span>
+        </div>
+      </section>
+
+      <footer class="composer-wrap">
+        <div class="notice" id="notice" role="status" aria-live="polite"></div>
+        <form class="composer" id="messageForm">
+          <label class="sr-only" for="messageInput">Твоё сообщение</label>
+          <textarea id="messageInput" rows="1" maxlength="2500" placeholder="Напиши что-нибудь, Вась…" autocomplete="off" disabled></textarea>
+          <button class="send-button" id="sendButton" type="submit" disabled aria-label="Отправить сообщение"><span>➤</span></button>
+        </form>
+        <div class="composer-meta"><span>Enter — отправить · Shift + Enter — новая строка</span><span id="characterCount">0 / 2500</span></div>
+        <div class="privacy-note">Сообщения сохраняются в Supabase. Не отправляй пароли и личные данные.</div>
+      </footer>
+    </main>
+  </div>
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>

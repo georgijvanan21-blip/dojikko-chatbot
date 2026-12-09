@@ -1,0 +1,4 @@
+project_id = "dojikko-chatbot"
+
+[functions.dojikko-chat]
+verify_jwt = true
