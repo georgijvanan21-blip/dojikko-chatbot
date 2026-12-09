@@ -4,4 +4,4 @@ Thumbs.db
 .env
 .env.*
 !.env.example
-supabase/functions/.env
+supabase/.temp/

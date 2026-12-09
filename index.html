@@ -3,82 +3,137 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f0ff">
-  <meta name="description" content="Поболтай с Додзикко — дружелюбным ИИ-собеседником.">
-  <title>Додзикко — чат</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#170c17">
+  <meta name="description" content="Персик Мизулиной — уютный аниме-TikTok чат-компаньон. Болтай про эдиты, тайтлы и мемы.">
+  <title>Персик Мизулиной — anime tiktok room</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/styles.css">
-  <script src="assets/config.js"></script>
 </head>
 <body>
+  <div class="grain" aria-hidden="true"></div>
   <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="brand-row">
-        <div class="brand-mark" aria-hidden="true">૮₍ ˶ᵔ ᵕ ᵔ˶ ₎ა</div>
-        <div>
-          <div class="brand-name">Додзикко</div>
-          <div class="brand-caption">маленький чат, большие разговоры</div>
-        </div>
-      </div>
-
-      <button class="new-chat-btn" id="newChatButton" type="button"><span aria-hidden="true">＋</span> Новый разговор</button>
-      <div class="sidebar-label">ТВОИ ДИАЛОГИ</div>
-      <nav class="thread-list" id="threadList" aria-label="История разговоров">
-        <div class="thread-loading">Загружаю диалоги…</div>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="online-dot"></div>
-        <span id="connectionLabel">проверяю связь…</span>
-      </div>
+    <aside class="rail" aria-label="Навигация">
+      <a class="rail-brand" href="#top" aria-label="Персик Мизулиной">
+        <span class="brand-mark">P<span>♡</span></span>
+      </a>
+      <div class="rail-divider"></div>
+      <a class="rail-link active" href="#chat" aria-label="Чат" title="Чат"><span>✉</span></a>
+      <a class="rail-link" href="#prompts" aria-label="Темы для разговора" title="Темы"><span>✧</span></a>
+      <div class="rail-spacer"></div>
+      <button class="rail-link rail-clear" id="clearHistory" type="button" title="Очистить историю" aria-label="Очистить историю"><span>⌫</span></button>
+      <div class="rail-status" title="Статус подключения"><i id="statusDot"></i></div>
     </aside>
 
-    <main class="main-panel">
+    <main class="main" id="top">
       <header class="topbar">
-        <button class="mobile-menu" id="mobileMenuButton" type="button" aria-label="Открыть список диалогов">☰</button>
-        <div class="topbar-title">
-          <span class="tiny-star">✦</span>
-          <span>Твоя уютная комнатка</span>
+        <div class="topbar-left">
+          <span class="crumb">PEACH CLUB <b>/</b> CHAT ROOM 01</span>
+          <span class="mobile-brand">Персик Мизулиной <i>♡</i></span>
         </div>
-        <div class="topic-chip" id="topicChip">Тема: вставь свою тему</div>
+        <div class="topbar-right">
+          <span class="online-pill"><i id="onlineDot"></i><span id="connectionLabel">подключаемся</span></span>
+          <span class="top-tag">JIRAI-KEI EDITION</span>
+        </div>
       </header>
 
-      <section class="chat-stage" aria-label="Переписка">
-        <div class="welcome" id="welcomePanel">
-          <div class="welcome-sparkle sparkle-one">✧</div>
-          <div class="welcome-avatar" aria-hidden="true">(｡•̀ᴗ-)✧</div>
-          <p class="eyebrow">ТВОЯ СОБЕСЕДНИЦА НА СВЯЗИ</p>
-          <h1>Привет, Вась! <span>♡</span></h1>
-          <p class="welcome-copy" id="welcomeCopy">Я Додзикко. Могу немного растеряться, случайно запутаться в собственных словах… но постараюсь помочь тебе с темой разговора!</p>
-          <div class="suggestions" id="suggestions">
-            <button type="button" class="suggestion" data-prompt="Давай познакомимся!">♡ Давай познакомимся</button>
-            <button type="button" class="suggestion" data-prompt="Расскажи что-нибудь интересное по нашей теме.">✧ Расскажи что-нибудь</button>
-            <button type="button" class="suggestion" data-prompt="Мне нужен совет. Поможешь разобраться?">☁ Мне нужен совет</button>
+      <div class="content-grid">
+        <section class="chat-column" id="chat" aria-label="Диалог с Персиком Мизулиной">
+          <div class="hero-row">
+            <div class="hero-copy">
+              <div class="eyebrow"><span class="sparkle">✦</span> ТВОЯ ЛИЧНАЯ АНИМЕ-КОМНАТА <span class="eyebrow-line"></span></div>
+              <h1>Персик <span>Мизулиной</span><sup>♡</sup></h1>
+              <p>Обсуждаем аниме, эдиты, странные звуки из рекомендаций и всё, что залетело в реки.</p>
+              <div class="hero-meta"><span class="meta-dot"></span> твой собеседник уже здесь, Вась</div>
+            </div>
+            <div class="mascot-wrap" aria-label="Розовый декоративный аватар">
+              <div class="mascot-halo"></div>
+              <div class="mascot-card">
+                <div class="mascot-ear left"></div><div class="mascot-ear right"></div>
+                <div class="mascot-face">
+                  <span class="hair hair-one"></span><span class="hair hair-two"></span>
+                  <span class="eye eye-left"></span><span class="eye eye-right"></span>
+                  <span class="cheek cheek-left"></span><span class="cheek cheek-right"></span>
+                  <span class="mouth">ω</span>
+                </div>
+                <span class="mascot-bow">✿</span>
+              </div>
+              <span class="mascot-sticker sticker-top">推し♡</span>
+              <span class="mascot-sticker sticker-bottom">DOJIKKO!</span>
+            </div>
           </div>
-          <div class="welcome-footnote">Тема настраивается в <code>assets/config.js</code></div>
-        </div>
-        <div class="messages" id="messages" aria-live="polite" aria-label="Сообщения" hidden></div>
-        <div class="typing-row" id="typingRow" hidden>
-          <span class="typing-avatar">૮</span>
-          <span>Додзикко печатает</span>
-          <span class="typing-dots"><i></i><i></i><i></i></span>
-        </div>
-      </section>
 
-      <footer class="composer-wrap">
-        <div class="notice" id="notice" role="status" aria-live="polite"></div>
-        <form class="composer" id="messageForm">
-          <label class="sr-only" for="messageInput">Твоё сообщение</label>
-          <textarea id="messageInput" rows="1" maxlength="2500" placeholder="Напиши что-нибудь, Вась…" autocomplete="off" disabled></textarea>
-          <button class="send-button" id="sendButton" type="submit" disabled aria-label="Отправить сообщение"><span>➤</span></button>
-        </form>
-        <div class="composer-meta"><span>Enter — отправить · Shift + Enter — новая строка</span><span id="characterCount">0 / 2500</span></div>
-        <div class="privacy-note">Сообщения сохраняются в Supabase. Не отправляй пароли и личные данные.</div>
-      </footer>
+          <section class="chat-card">
+            <div class="chat-card-head">
+              <div class="chat-title-wrap">
+                <span class="chat-avatar">P</span>
+                <div><h2>Комната Персика</h2><p id="chatSubtitle">аниме-хаос, но с любовью</p></div>
+              </div>
+              <div class="chat-head-actions"><span class="private-label">PRIVATE SESSION</span><button class="icon-button" id="clearHistoryTop" type="button" title="Очистить историю" aria-label="Очистить историю">⌫</button></div>
+            </div>
+
+            <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions text">
+              <div class="loading-state"><span class="loading-heart">♡</span><span>Персик поправляет бантик...</span></div>
+            </div>
+
+            <div class="prompt-area" id="prompts">
+              <div class="prompt-caption"><span>✧</span> НЕ ЗНАЕШЬ, С ЧЕГО НАЧАТЬ?</div>
+              <div class="prompt-chips">
+                <button class="prompt-chip" type="button" data-prompt="Подбери мне аниме под настроение: хочу что-то красивое, но с эмоциональным уроном.">♡ Подбери аниме</button>
+                <button class="prompt-chip" type="button" data-prompt="Давай придумаем идею для вирусного аниме-эдита в TikTok.">✦ Идея для эдита</button>
+                <button class="prompt-chip" type="button" data-prompt="Устрой мне мини-аниме викторину на 5 вопросов!">☾ Аниме-викторина</button>
+                <button class="prompt-chip" type="button" data-prompt="Обсудим самый драматичный аниме-момент, который ты знаешь.">♡ Драма на максимум</button>
+              </div>
+            </div>
+
+            <form class="composer" id="messageForm">
+              <label class="sr-only" for="messageInput">Сообщение для Персика</label>
+              <div class="composer-box">
+                <textarea id="messageInput" rows="1" maxlength="1200" placeholder="Вась, рассказывай..." autocomplete="off" required></textarea>
+                <div class="composer-bottom">
+                  <span class="composer-hint"><kbd>Enter</kbd> отправить <span>·</span> <kbd>Shift + Enter</kbd> новая строка</span>
+                  <span class="char-count" id="charCount">0 / 1200</span>
+                </div>
+              </div>
+              <button class="send-button" id="sendButton" type="submit" aria-label="Отправить сообщение"><span>Отправить</span><b>↗</b></button>
+            </form>
+            <div class="privacy-line"><span>♡</span> История хранится в твоей Supabase-сессии и видна только тебе. Не отправляй пароли и личные данные.</div>
+          </section>
+        </section>
+
+        <aside class="side-column" aria-label="Информация о чате">
+          <section class="profile-card">
+            <div class="profile-topline"><span>YOUR DIGITAL FRIEND</span><span class="tiny-heart">♥</span></div>
+            <div class="profile-avatar"><div class="profile-avatar-face"><span>ω</span></div><i class="profile-star star-a">✦</i><i class="profile-star star-b">♡</i></div>
+            <h2>Персик <em>Мизулиной</em></h2>
+            <p class="profile-sub">твой неловкий напарник по фандому</p>
+            <div class="profile-tags"><span>DOJIKKO</span><span>ANIME CORE</span><span>♡ VIBES</span></div>
+            <div class="profile-quote">«Вась, я тут хотела блеснуть знаниями... ой, куда делся мой список тайтлов?!»</div>
+            <div class="profile-stats"><div><b>24/7</b><span>на связи*</span></div><div><b>♡</b><span>без осуждения</span></div><div><b>∞</b><span>тем для болтовни</span></div></div>
+            <p class="tiny-note">* пока доступны Supabase и выбранная AI-модель</p>
+          </section>
+
+          <section class="note-card">
+            <div class="note-head"><span>✧</span> МАНИФЕСТ КОМНАТЫ</div>
+            <ul>
+              <li><span>01</span> Эдиты — это искусство.</li>
+              <li><span>02</span> Спойлеры — только с предупреждением.</li>
+              <li><span>03</span> Любой вкус к аниме имеет право жить.</li>
+            </ul>
+          </section>
+
+          <section class="disclaimer-card">
+            <div class="disclaimer-icon">!</div>
+            <div><b>Маленькая ремарка</b><p>Персик — AI-персонаж. Иногда может уверенно перепутать тайтл или звук из тренда. Поправляй её, Вась.</p></div>
+          </section>
+          <footer class="side-footer">PEACH MIZULINA <span>✦</span> MADE WITH TOO MUCH PINK</footer>
+        </aside>
+      </div>
     </main>
   </div>
-  <div class="mobile-overlay" id="mobileOverlay"></div>
-  <script type="module" src="assets/app.js"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/config.js"></script>
+  <script src="assets/app.js"></script>
 </body>
 </html>

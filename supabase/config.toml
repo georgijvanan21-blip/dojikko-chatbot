@@ -1,4 +1,5 @@
-project_id = "dojikko-chatbot"
+# Supabase CLI project configuration. Replace project_id after `supabase link` if desired.
+project_id = "peach-mizulina-chat"
 
-[functions.dojikko-chat]
+[functions.peach-chat]
 verify_jwt = true

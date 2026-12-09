@@ -1,176 +1,132 @@
-# Додзикко — отдельный ИИ-чат на GitHub Pages + Supabase
+# Персик Мизулиной 🍑♡
 
-Автономный репозиторий статического веб-чата. По устройству он повторяет схему вашего сайта: GitHub Pages отдаёт HTML/CSS/JS, браузер подключается к Supabase через публичный publishable/anon key, гостевой пользователь получает Supabase Anonymous Auth, история хранится в PostgreSQL, доступ к ней контролирует RLS, а Realtime обновляет открытый диалог.
+Отдельный статический чат-компаньон на GitHub Pages + Supabase. Тематика — аниме TikTok, эдиты, AMV, тайтлы, персонажи, фандомные обсуждения и мемы. Персонаж общается по-русски, с лёгким вайбом додзикко, и регулярно обращается к собеседнику «Вась».
 
-Для LLM добавлена Supabase Edge Function. Ключ ИИ-провайдера хранится только в Supabase Secrets и никогда не попадает в GitHub Pages или браузер. Отдельные таблицы имеют префикс `dojikko_`, поэтому миграцию можно применить и к существующему Supabase-проекту сайта, не меняя таблицы CRM/MFC/карты.
+Оформление: jirai-kei / dark girly — чёрно-сливовая основа, пудрово-розовые акценты, банты, сердечки, декоративные рамки и кружево в деталях.
 
-## Что уже сделано
+## Архитектура
 
-- Отдельная одностраничная адаптивная веб-оболочка чата.
-- История нескольких диалогов пользователя и удаление диалога.
-- Гостевой вход без email и пароля.
-- Хранение сообщений и истории в Supabase.
-- Realtime-обновления сообщений в текущем диалоге.
-- Edge Function `dojikko-chat` для безопасного запроса к LLM.
-- Ограничение запросов: 12 сообщений в минутный временной интервал на одного Supabase-пользователя.
-- Ограничение текста пользователя: 2 500 символов; в контекст модели отправляются до 14 последних реплик.
-- RLS: пользователь может читать и менять только свои диалоги; сообщения доступны только на чтение, записывает их серверная функция.
-- Автоматический деплой GitHub Pages через GitHub Actions.
-- Настраиваемая тема, имя бота и модель.
+- **GitHub Pages** — `index.html`, CSS и браузерный JavaScript. Сборка не нужна.
+- **Supabase Auth** — анонимная сессия посетителя.
+- **Supabase Database** — история диалога в `public.peach_chat_messages`, доступная только владельцу сессии.
+- **Supabase Edge Function** — проверяет сессию и лимит, вызывает LLM, сохраняет пару сообщений. Ключ провайдера хранится в секретах Supabase.
+- **RLS** — браузер может читать и удалять только свою историю; добавление сообщений выполняет только Edge Function с серверным ключом.
 
-## Манера общения
+API-ключ OpenRouter/Gemini никогда не попадает в GitHub Pages или браузер. В `assets/config.js` находятся только URL Supabase и publishable key — они предназначены для клиентского приложения при включённом RLS.
 
-Бот использует типаж «додзикко»: лёгкая неуклюжесть, милая рассеянность, доброжелательность, самоирония и редкие смущённые междометия. Он обращается к собеседнику «Вась», но не вставляет обращение в каждое предложение и не жертвует полезностью ответов ради образа.
+## 1. Подключить Supabase
 
-## 1. Настрой тему
+Можно использовать отдельный Supabase-проект или тот же проект, что и у исходного сайта. Миграция создаёт собственные таблицы с префиксом `peach_chat_` и не меняет таблицы существующего сайта.
 
-Открой `assets/config.js` и замени значение:
-
-```js
-CHAT_TOPIC: 'вставь свою тему'
-```
-
-Например:
-
-```js
-CHAT_TOPIC: 'аниме, манга и японская поп-культура'
-```
-
-Имя можно поменять через `BOT_NAME`. Тема задаётся дважды: для отображения в интерфейсе — в `assets/config.js`, для реального системного промпта — в Supabase Secret `CHAT_TOPIC`. Значение должно совпадать в обоих местах.
-
-Если оставить буквальный текст `вставь свою тему`, бот не будет делать вид, что это настоящая тематика: он спросит у Вась, о чём хочется поговорить.
-
-## 2. Создай или выбери Supabase-проект
-
-Есть два варианта:
-
-- **Использовать существующий Supabase проекта сайта.** В этом случае `dojikko_` таблицы живут рядом с CRM и MFC; остальные таблицы миграция не меняет.
-- **Создать отдельный Supabase-проект.** Это лучше изолирует лимиты, гостевые аккаунты и данные чата от основного сайта.
-
-В любом случае:
-
-1. Открой Supabase Dashboard → Authentication → Sign In / Providers.
+1. Открой Supabase → **Authentication → Sign In / Providers**.
 2. Включи **Anonymous Sign-Ins**.
-3. Открой SQL Editor и выполни целиком `supabase/migrations/20261209000000_dojikko_chat.sql`.
-4. Убедись, что созданы `dojikko_threads`, `dojikko_messages`, `dojikko_rate_limits`, а `dojikko_messages` включена в `supabase_realtime`.
-5. Открой Project Settings → API Keys и скопируй Project URL и publishable key (`sb_publishable_...`).
-6. Вставь их в `assets/config.js`. Допускается legacy `anon` key. Не используй `service_role` или Secret API key в браузерном конфиге.
+3. Открой **SQL Editor → New query**.
+4. Выполни целиком `supabase/migrations/001_peach_chat.sql`.
+5. В **Project Settings → API** скопируй Project URL и Publishable key.
+6. В `assets/config.js` замени заглушки:
 
-## 3. Получи ключ LLM-провайдера
+```js
+window.PEACH_CONFIG = {
+  SUPABASE_URL: 'https://ВАШ_PROJECT_REF.supabase.co',
+  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_ВАШ_КЛЮЧ'
+};
+```
 
-### Рекомендуемый старт: OpenRouter
+Если в проекте остался legacy `anon` key, его тоже можно использовать как публичный ключ. **Нельзя** вставлять `service_role`, `sb_secret_...`, ключ LLM или пароль базы данных в `assets/config.js`.
 
-OpenRouter предоставляет бесплатные модели с идентификатором `:free` и маршрутизатор `openrouter/free`. В документации указаны лимиты для бесплатных вариантов: 20 запросов в минуту и 50 в день (после покупки кредитов лимит меняется). Наличие конкретной модели в бесплатном пуле может меняться.
+## 2. Выбрать бесплатного LLM-провайдера
 
-- Создай API key: https://openrouter.ai/keys
-- `LLM_BASE_URL`: `https://openrouter.ai/api/v1`
-- `LLM_MODEL`: `openrouter/free`
-- `LLM_API_KEY`: твой OpenRouter key
+### Рекомендуемый старт: OpenRouter Free Models Router
 
-### Другие варианты
-
-| Провайдер | Базовый URL | Пример модели | Что учитывать |
-|---|---|---|---|
-| Groq | `https://api.groq.com/openai/v1` | `openai/gpt-oss-20b` | Есть бесплатный developer quota с лимитами аккаунта/модели; смотри актуальные ограничения в панели Groq |
-| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-3.8-flash` | Бесплатный доступ есть только к выбранным моделям и с ограничениями. На бесплатном уровне Google может использовать переданные запросы для улучшения продуктов; не отправляй личные или конфиденциальные данные |
-
-Ключи:
-- OpenRouter API keys: https://openrouter.ai/keys · справка по бесплатным моделям: https://openrouter.ai/collections/free-models
-- Groq API keys: https://console.groq.com/keys · модели и лимиты: https://console.groq.com/docs/models и https://console.groq.com/docs/rate-limits
-- Gemini API keys: https://aistudio.google.com/apikey · условия бесплатного уровня: https://ai.google.dev/gemini-api/docs/pricing
-
-Функция использует стандартный формат Chat Completions, поэтому OpenRouter и Groq подходят напрямую; Gemini предоставляет OpenAI-совместимый endpoint для Chat Completions. У каждого бесплатного тарифа есть ограничения, которые провайдер может менять. Бесплатный доступ не означает безлимитную или гарантированно бесперебойную работу. Перед запуском для широкой аудитории перепроверь лимиты, доступность выбранной модели и условия обработки данных на странице самого провайдера.
-
-## 4. Разверни Edge Function
-
-Нужен Supabase CLI. В корне проекта:
+1. Создай API key на [OpenRouter](https://openrouter.ai/keys).
+2. Оставь модель `openrouter/free`: она автоматически выбирает доступную бесплатную модель.
+3. В терминале после установки Supabase CLI выполни:
 
 ```bash
 supabase login
-supabase link --project-ref YOUR_PROJECT_REF
+supabase link --project-ref ВАШ_PROJECT_REF
+supabase secrets set OPENROUTER_API_KEY=ВАШ_OPENROUTER_KEY
+supabase secrets set OPENROUTER_MODEL=openrouter/free
+supabase secrets set LLM_PROVIDER=openrouter
+supabase functions deploy peach-chat
 ```
 
-Добавь секреты. Для рекомендуемого OpenRouter:
+У бесплатных моделей есть ограничения по запросам и доступности; бесплатные варианты OpenRouter обычно ограничены по частоте и дневному объёму. Пул моделей меняется, поэтому конкретная модель в ответе может отличаться. Смотри актуальные условия: [OpenRouter Free Models](https://openrouter.ai/collections/free-models/) и [Free Router](https://openrouter.ai/openrouter/free).
+
+### Альтернатива: Google Gemini API
+
+Gemini API предлагает бесплатный уровень для некоторых моделей, с отдельными квотами и ограничениями. Для бесплатного уровня Google может использовать отправленные запросы для улучшения продуктов — проверь условия обработки данных перед публичным запуском.
+
+1. Создай ключ в [Google AI Studio](https://aistudio.google.com/apikey).
+2. Установи секреты:
 
 ```bash
-supabase secrets set \
-  LLM_API_KEY="YOUR_OPENROUTER_KEY" \
-  LLM_BASE_URL="https://openrouter.ai/api/v1" \
-  LLM_MODEL="openrouter/free" \
-  CHAT_TOPIC="вставь свою тему" \
-  SITE_URL="https://YOUR_GITHUB_USERNAME.github.io/YOUR_REPOSITORY/"
+supabase secrets set GEMINI_API_KEY=ВАШ_GEMINI_KEY
+supabase secrets set GEMINI_MODEL=gemini-2.5-flash
+supabase secrets set LLM_PROVIDER=gemini
+supabase functions deploy peach-chat
 ```
 
-Затем разверни функцию:
+Актуальная доступность моделей, цены и квоты: [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing).
+
+В каждый момент времени используется один провайдер, заданный `LLM_PROVIDER`. Сменить его можно через Supabase secrets и повторный deploy функции. В `index.ts` есть оба адаптера.
+
+## 3. Развернуть Edge Function
+
+Нужен [Supabase CLI](https://supabase.com/docs/guides/cli). Из корня репозитория:
 
 ```bash
-supabase functions deploy dojikko-chat
+supabase login
+supabase link --project-ref ВАШ_PROJECT_REF
+supabase functions deploy peach-chat
 ```
 
-`SUPABASE_URL` и `SUPABASE_SERVICE_ROLE_KEY` доступны Edge Function как серверные переменные Supabase. Не создавай их в `assets/config.js`. Service role нужен только серверной функции для записи двух ролей сообщений после проверки JWT и владельца диалога.
+В `supabase/config.toml` для функции включён `verify_jwt = true`. Она дополнительно проверяет токен пользователя через Supabase Auth. Supabase Edge Runtime предоставляет функции секретные ключи проекта через переменные `SUPABASE_PUBLISHABLE_KEYS` и `SUPABASE_SECRET_KEYS` (в старых проектах доступны legacy-переменные). Не добавляй service/secret key вручную в код или GitHub.
 
-Чтобы перейти на другой OpenAI-совместимый провайдер, обнови `LLM_API_KEY`, `LLM_BASE_URL` и `LLM_MODEL` через `supabase secrets set`, затем при необходимости повторно разверни функцию. Например, Groq:
+## 4. Опубликовать на GitHub Pages
 
-```bash
-supabase secrets set \
-  LLM_API_KEY="YOUR_GROQ_KEY" \
-  LLM_BASE_URL="https://api.groq.com/openai/v1" \
-  LLM_MODEL="openai/gpt-oss-20b"
-```
+1. Создай отдельный GitHub-репозиторий, например `peach-mizulina-chat`.
+2. Загрузи **содержимое** этого проекта в корень репозитория: `index.html`, `assets/`, `supabase/` и `README.md`.
+3. Открой **Settings → Pages**.
+4. Выбери **Deploy from a branch**, ветку `main`, папку `/(root)`, затем Save.
+5. Открой опубликованный URL GitHub Pages.
 
-## 5. Опубликуй отдельный GitHub-репозиторий
+Подход такой же, как у исходного сайта: статические файлы публикуются из корня ветки, а облачная логика выполняется в Supabase.
 
-1. Создай новый пустой репозиторий, например `dojikko-chatbot`.
-2. Загрузи **содержимое этой папки** в корень репозитория (не сам ZIP-файл).
-3. Убедись, что основная ветка называется `main`.
-4. Открой GitHub → Settings → Pages.
-5. В Build and deployment выбери **GitHub Actions**. Файл `.github/workflows/pages.yml` уже добавлен и публикует содержимое репозитория.
-6. После успешного workflow страница будет доступна по адресу `https://YOUR_GITHUB_USERNAME.github.io/dojikko-chatbot/`.
-7. Обнови `SITE_URL` в Supabase Secrets на фактический адрес страницы.
+## 5. Быстрая проверка
 
-## 6. Проверка после публикации
+- В браузере открой сайт и отправь `Привет, Персик!`.
+- В Supabase → Authentication → Users должна появиться анонимная запись.
+- В Table Editor → `peach_chat_messages` должны появиться две записи: `user` и `assistant`.
+- Попробуй открыть историю в приватном окне: там будет отдельная анонимная сессия и отдельная история.
+- Попробуй отправить более пяти сообщений за минуту: Edge Function должна вернуть HTTP 429.
 
-1. Открой адрес GitHub Pages в приватном окне браузера.
-2. Убедись, что в левом нижнем углу появился статус «на связи».
-3. Создай новый разговор и отправь тест: `Привет! Как тебя зовут и о чём мы можем поговорить?`
-4. Обнови страницу — диалог должен сохраниться.
-5. Открой второй браузер/устройство: его анонимная сессия не должна видеть первый пользовательский диалог.
-6. Проверь Supabase → Edge Functions → `dojikko-chat` → Logs, если ответа нет.
+## Ограничения и настройки
 
-## Архитектура и безопасность
+- Лимит проекта: 5 запросов в минуту на одну анонимную Supabase-сессию. Это защита от случайного спама, а не полноценная антибот-система: пользователь может создать новую анонимную сессию.
+- В LLM отправляются новое сообщение и до 14 последних сообщений текущей сессии.
+- История не публичная; её читает владелец сессии и серверная Edge Function.
+- Кнопка с корзиной удаляет историю текущего пользователя.
+- Ответы сейчас не потоковые: Персик показывает индикатор печати и выводит текст целиком.
+- Бесплатные модели могут временно быть недоступны, отвечать медленнее или иметь меняющиеся лимиты.
+- В бесплатном тарифе AI-провайдера могут применяться условия хранения и использования запросов. Не отправляй пароли, адреса, платёжные данные и другую чувствительную информацию.
 
-```text
-Браузер / GitHub Pages
-  ├─ Supabase Auth: Anonymous Sign-In
-  ├─ PostgreSQL: dojikko_threads / dojikko_messages (RLS)
-  ├─ Realtime: обновление текущего диалога
-  └─ Edge Function: dojikko-chat
-       ├─ проверяет JWT и владельца диалога
-       ├─ ограничивает частоту запросов
-       ├─ собирает системный промпт и контекст
-       ├─ вызывает OpenRouter / Groq / Gemini
-       └─ записывает ответ через серверный service_role
-```
-
-- В браузере лежит только Supabase publishable key — этот ключ предназначен для клиентских приложений, доступ к строкам закрывает RLS.
-- LLM API key и service role не включаются в публичные файлы или GitHub Actions artifact.
-- Edge Function требует JWT (`verify_jwt = true`) и дополнительно проверяет владельца выбранного диалога.
-- Браузер не может вставлять сообщения напрямую; `INSERT` для `dojikko_messages` есть только у серверной роли.
-- Гостевые аккаунты можно пересоздавать, поэтому лимит на пользователя не является абсолютной защитой от целенаправленного злоупотребления. Для публичного проекта с большим трафиком добавь Turnstile/CAPTCHA и дополнительный общий rate limit.
-- LLM-провайдер получает текст сообщений и контекст диалога. Пользователю следует не отправлять пароли, финансовые данные и чувствительную информацию.
-
-## Структура репозитория
+## Структура
 
 ```text
 .
 ├── index.html
+├── README.md
 ├── assets/
 │   ├── app.js
 │   ├── config.js
+│   ├── favicon.svg
 │   └── styles.css
-├── supabase/
-│   ├── config.toml
-│   ├── migrations/20261209000000_dojikko_chat.sql
-│   └── functions/dojikko-chat/index.ts
-└── .github/workflows/pages.yml
+└── supabase/
+    ├── config.toml
+    ├── migrations/
+    │   └── 001_peach_chat.sql
+    └── functions/
+        └── peach-chat/
+            └── index.ts
 ```
