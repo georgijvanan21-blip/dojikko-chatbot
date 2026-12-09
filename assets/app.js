@@ -131,7 +131,15 @@
       .order('id', { ascending: false })
       .limit(HISTORY_LIMIT);
 
-    if (error) throw error;
+    if (error) {
+      if (error.code === '42501' || /permission denied for table/i.test(error.message || '')) {
+        throw new Error('Supabase не выдал роли authenticated право читать peach_chat_messages. Открой Supabase → SQL Editor и выполни файл supabase/fixes/fix_peach_chat_message_permissions.sql из репозитория. История при этом не удаляется.');
+      }
+      if (/row-level security|rls/i.test(error.message || '')) {
+        throw new Error('Supabase отклонил доступ по RLS. Проверь политики peach_chat_read_own и peach_chat_delete_own в SQL Editor.');
+      }
+      throw error;
+    }
     messagesEl.replaceChildren();
     if (!data?.length) {
       showWelcome();

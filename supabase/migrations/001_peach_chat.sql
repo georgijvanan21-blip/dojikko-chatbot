@@ -12,6 +12,8 @@ create table if not exists public.peach_chat_messages (
 create index if not exists peach_chat_messages_user_id_id_idx
   on public.peach_chat_messages (user_id, id desc);
 
+grant usage on schema public to authenticated;
+
 alter table public.peach_chat_messages enable row level security;
 revoke all on table public.peach_chat_messages from anon, authenticated;
 
